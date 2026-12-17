@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS2 Money 💰 — Маркетплейс скинов CS2</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0d1117; color: #e6edf3; min-height: 100vh; }
+  header { background: linear-gradient(90deg, #1a1f2e, #2a1f3d); padding: 14px 32px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #30363d; position: sticky; top: 0; z-index: 100; flex-wrap: wrap; gap: 12px; }
+  .logo { font-size: 22px; font-weight: 800; letter-spacing: 1px; background: linear-gradient(90deg, #f7931a, #ff4d4d); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .header-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .balance-box { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 8px 14px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+  .balance-box .label { color: #8b949e; font-size: 12px; }
+  .balance-box .value { color: #3fb950; font-weight: 700; font-size: 16px; }
+  .btn { border: none; padding: 10px 18px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+  .btn-green { background: #238636; color: #fff; }
+  .btn-green:hover { background: #2ea043; }
+  .btn-orange { background: linear-gradient(90deg, #f7931a, #ff4d4d); color: #fff; }
+  .btn-orange:hover { opacity: 0.9; }
+  .btn-ghost { background: #161b22; color: #c9d1d9; border: 1px solid #30363d; }
+  .btn-ghost:hover { border-color: #f7931a; color: #fff; }
+  .btn-blue { background: #1f6feb; color: #fff; }
+  .btn-blue:hover { background: #388bfd; }
+  .hero { text-align: center; padding: 40px 20px 20px; background: radial-gradient(circle at top, #1f2937, #0d1117); }
+  .hero h1 { font-size: 32px; margin-bottom: 8px; }
+  .hero p { color: #8b949e; font-size: 15px; }
+  .toolbar { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; padding: 16px 20px; }
+  .filter-btn { background: #161b22; color: #c9d1d9; border: 1px solid #30363d; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-size: 14px; transition: 0.2s; }
+  .filter-btn:hover, .filter-btn.active { background: #f7931a; color: #0d1117; border-color: #f7931a; font-weight: 600; }
+  .search-input { background: #161b22; border: 1px solid #30363d; color: #e6edf3; padding: 8px 14px; border-radius: 20px; font-size: 14px; width: 240px; outline: none; }
+  .search-input:focus { border-color: #f7931a; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; padding: 20px 32px 60px; max-width: 1300px; margin: 0 auto; }
+  .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; overflow: hidden; transition: 0.25s; display: flex; flex-direction: column; }
+  .card:hover { transform: translateY(-4px); border-color: #f7931a; box-shadow: 0 10px 28px rgba(247,147,26,0.15); }
+  .card-img { height: 110px; display: flex; align-items: center; justify-content: center; font-size: 40px; background: linear-gradient(135deg, #21262d, #2d333b); }
+  .card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; }
+  .card-name { font-weight: 600; font-size: 15px; margin-bottom: 3px; }
+  .card-weapon { color: #8b949e; font-size: 12px; margin-bottom: 8px; }
+  .card-rarity { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .rarity-milspec { color: #4b69ff; }
+  .rarity-restricted { color: #8847ff; }
+  .rarity-classified { color: #d32ce6; }
+  .rarity-covert { color: #eb4b4b; }
+  .rarity-gold { color: #ffd700; }
+  .rarity-extra { color: #00d4ff; }
+  .card-price { font-size: 18px; font-weight: 700; color: #3fb950; margin-top: auto; margin-bottom: 6px; }
+  .card-seller { font-size: 11px; color: #8b949e; margin-bottom: 10px; }
+  .buy-btn { background: #238636; color: #fff; border: none; padding: 8px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; transition: 0.2s; }
+  .buy-btn:hover { background: #2ea043; }
+  .delete-btn { background: #3d1f1f; color: #ff6b6b; border: 1px solid #6b2a2a; padding: 7px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; margin-top: 6px; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: none; align-items: center; justify-content: center; z-index: 300; padding: 16px; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: #161b22; border: 1px solid #30363d; border-radius: 14px; padding: 24px; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; }
+  .modal h2 { font-size: 20px; margin-bottom: 18px; }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 13px; color: #8b949e; margin-bottom: 6px; font-weight: 600; }
+  .form-group input, .form-group select { width: 100%; background: #0d1117; border: 1px solid #30363d; color: #e6edf3; padding: 10px 12px; border-radius: 8px; font-size: 14px; outline: none; }
+  .form-row { display: flex; gap: 10px; }
+  .form-row .form-group { flex: 1; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 18px; }
+  .modal-actions .btn { flex: 1; }
+  .pay-methods { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .pay-method { flex: 1; min-width: 100px; background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 10px; text-align: center; cursor: pointer; font-size: 13px; }
+  .pay-method.selected { border-color: #f7931a; background: #2a1f0d; color: #f7931a; font-weight: 600; }
+  .bank-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+  .bank-option { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 10px 8px; text-align: center; cursor: pointer; font-size: 13px; }
+  .bank-option:hover { border-color: #f7931a; }
+  .bank-option.selected { border-color: #f7931a; background: #2a1f0d; color: #f7931a; font-weight: 600; }
+  .quick-amounts { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .quick-amount { flex: 1; min-width: 70px; background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 8px; text-align: center; cursor: pointer; font-size: 13px; }
+  .quick-amount:hover { border-color: #f7931a; }
+  .empty-state { text-align: center; padding: 60px 20px; color: #8b949e; grid-column: 1 / -1; }
+  footer { text-align: center; padding: 24px; color: #8b949e; font-size: 13px; border-top: 1px solid #30363d; }
+  @media (max-width: 600px) { header { padding: 12px 16px; } .hero h1 { font-size: 24px; } .grid { padding: 16px; gap: 14px; } .search-input { width: 100%; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">CS2 MONEY 💰</div>
+  <div class="header-actions">
+    <div class="balance-box"><span class="label">Баланс:</span><span class="value" id="balanceValue">0 ₽</span></div>
+    <button class="btn btn-blue" id="topupBtn">+ Пополнить</button>
+    <button class="btn btn-ghost" id="myListingsBtn">Мои объявления</button>
+    <button class="btn btn-orange" id="sellBtn">+ Продать</button>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>CS2 Money 💰 — маркетплейс скинов CS2</h1>
+  <p>Скины, агенты, брелоки, ключи, кейсы, наклейки и музыкальные наборы — продавцы сами ставят цены</p>
+</section>
+
+<div class="toolbar">
+  <input type="text" class="search-input" id="searchInput" placeholder="Поиск по названию...">
+  <button class="filter-btn active" data-cat="all">Все</button>
+  <button class="filter-btn" data-cat="rifle">Винтовки</button>
+  <button class="filter-btn" data-cat="pistol">Пистолеты</button>
+  <button class="filter-btn" data-cat="knife">Ножи</button>
+  <button class="filter-btn" data-cat="gloves">Перчатки</button>
+  <button class="filter-btn" data-cat="agent">Агенты</button>
+  <button class="filter-btn" data-cat="charm">Брелоки</button>
+  <button class="filter-btn" data-cat="key">Ключи</button>
+  <button class="filter-btn" data-cat="case">Кейсы</button>
+  <button class="filter-btn" data-cat="sticker">Наклейки</button>
+  <button class="filter-btn" data-cat="music">Музыкальные наборы</button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<!-- Продажа -->
+<div class="modal-overlay" id="sellModal"><div class="modal">
+  <h2>Выставить на продажу</h2>
+  <div class="form-group"><label>Название</label><input type="text" id="skinName" placeholder="AK-47 | Redline"></div>
+  <div class="form-row">
+    <div class="form-group"><label>Предмет</label><input type="text" id="skinWeapon" placeholder="AK-47"></div>
+    <div class="form-group"><label>Категория</label><select id="skinCat">
+      <option value="rifle">Винтовка</option><option value="pistol">Пистолет</option><option value="knife">Нож</option><option value="gloves">Перчатки</option>
+      <option value="agent">Агент</option><option value="charm">Брелок</option><option value="key">Ключ</option><option value="case">Кейс</option>
+      <option value="sticker">Наклейка</option><option value="music">Музыкальный набор</option>
+    </select></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label>Редкость</label><select id="skinRarity">
+      <option value="milspec">Армейское</option><option value="restricted">Запрещённое</option><option value="classified">Засекреченное</option>
+      <option value="covert">Тайное</option><option value="gold">★ Редкое</option><option value="extra">Прочее</option>
+    </select></div>
+    <div class="form-group"><label>Цена (₽)</label><input type="number" id="skinPrice" min="1"></div>
+  </div>
+  <div class="form-group"><label>Имя продавца</label><input type="text" id="skinSeller"></div>
+  <div class="form-group"><label>Карта для выплат</label><input type="text" id="sellerCard" maxlength="19" placeholder="0000 0000 0000 0000"></div>
+  <div class="modal-actions"><button class="btn btn-ghost" id="cancelSell">Отмена</button><button class="btn btn-green" id="confirmSell">Выставить</button></div>
+</div></div>
+
+<!-- Оплата -->
+<div class="modal-overlay" id="payModal"><div class="modal">
+  <h2>Оплата скина</h2>
+  <div id="payItemInfo" style="margin-bottom:14px;color:#c9d1d9;font-size:14px;"></div>
+  <div class="form-group"><label>Способ оплаты</label>
+    <div class="pay-methods" id="payMethods">
+      <div class="pay-method selected" data-method="card">💳 Карта</div>
+      <div class="pay-method" data-method="sbp">⚡ СБП</div>
+      <div class="pay-method" data-method="bank">🏦 Банк</div>
+    </div>
+  </div>
+  <div class="form-group" id="payCardGroup"><label>Номер карты</label><input type="text" id="payCard" maxlength="19" placeholder="0000 0000 0000 0000"></div>
+  <div class="form-group" id="payPhoneGroup" style="display:none;"><label>Телефон (СБП)</label><input type="text" id="payPhone"></div>
+  <div class="form-group" id="payBankGroup" style="display:none;"><label>Банк</label><select id="payBank">
+    <option>Сбербанк</option><option>Т-Банк</option><option>ВТБ</option><option>Альфа-Банк</option><option>Райффайзен</option><option>Другой</option>
+  </select></div>
+  <div style="font-size:12px;color:#8b949e;margin-bottom:12px;">Демо-оплата: деньги не списываются.</div>
+  <div class="modal-actions"><button class="btn btn-ghost" id="cancelPay">Отмена</button><button class="btn btn-green" id="confirmPay">Оплатить</button></div>
+</div></div>
+
+<!-- Пополнение -->
+<div class="modal-overlay" id="topupModal"><div class="modal">
+  <h2>Пополнить баланс</h2>
+  <div class="form-group"><label>Сумма (₽)</label><input type="number" id="topupAmount" min="1"></div>
+  <div class="quick-amounts" id="quickAmounts">
+    <div class="quick-amount" data-amount="500">500 ₽</div>
+    <div class="quick-amount" data-amount="1000">1 000 ₽</div>
+    <div class="quick-amount" data-amount="3000">3 000 ₽</div>
+    <div class="quick-amount" data-amount="5000">5 000 ₽</div>
+  </div>
+  <div class="form-group"><label>Выберите банк</label>
+    <div class="bank-grid" id="bankGrid">
+      <div class="bank-option selected" data-bank="Сбербанк">🟢 Сбербанк</div>
+      <div class="bank-option" data-bank="Т-Банк">🟡 Т-Банк</div>
+      <div class="bank-option" data-bank="ВТБ">🔵 ВТБ</div>
+      <div class="bank-option" data-bank="Альфа-Банк">🔴 Альфа-Банк</div>
+      <div class="bank-option" data-bank="Райффайзен">🟠 Райффайзен</div>
+      <div class="bank-option" data-bank="Другой банк">⚪ Другой банк</div>
+    </div>
+  </div>
+  <div class="form-group"><label>Номер карты / счёт</label><input type="text" id="topupCard" maxlength="19" placeholder="0000 0000 0000 0000"></div>
+  <div style="font-size:12px;color:#8b949e;margin-bottom:12px;">Демо-пополнение: деньги не списываются.</div>
+  <div class="modal-actions"><button class="btn btn-ghost" id="cancelTopup">Отмена</button><button class="btn btn-green" id="confirmTopup">Пополнить</button></div>
+</div></div>
+
+<footer>© 2026 CS2 Money 💰 — демо-маркетплейс. Реальная оплата не производится.</footer>
+
+<script>
+const STORAGE_KEY = "cs2money_listings";
+const rarityNames = { milspec:"Армейское", restricted:"Запрещённое", classified:"Засекреченное", covert:"Тайное", gold:"★ Редкое", extra:"Прочее" };
+const catIcons = { rifle:"🔫", pistol:"🔫", knife:"🔪", gloves:"🧤", agent:"🕵️", charm:"🧿", key:"🔑", case:"📦", sticker:"🏷️", music:"🎵" };
+const catNames = { rifle:"Винтовка", pistol:"Пистолет", knife:"Нож", gloves:"Перчатки", agent:"Агент", charm:"Брелок", key:"Ключ", case:"Кейс", sticker:"Наклейка", music:"Музыкальный набор" };
+let listings = [], currentFilter = "all", searchQuery = "", showOnlyMine = false, pendingPurchase = null;
+
+function loadListings(){ try { listings = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch(e){ listings = []; } }
+function saveListings(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(listings)); }
+function getMyName(){ return localStorage.getItem("cs2money_my_name") || ""; }
+function getBalance(){ return parseFloat(localStorage.getItem("cs2money_balance") || "0"); }
+function setBalance(v){ localStorage.setItem("cs2money_balance", String(v)); document.getElementById("balanceValue").textContent = v.toLocaleString("ru-RU") + " ₽"; }
+function escapeHtml(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+
+function render(){
+  const grid = document.getElementById("grid");
+  let list = listings.slice();
+  if (showOnlyMine){ const n = getMyName(); list = list.filter(l => l.seller === n && n); }
+  if (currentFilter !== "all") list = list.filter(l => l.cat === currentFilter);
+  if (searchQuery){ const q = searchQuery.toLowerCase(); list = list.filter(l => l.name.toLowerCase().includes(q) || l.weapon.toLowerCase().includes(q)); }
+  if (!list.length){ grid.innerHTML = `<div class="empty-state"><h3>${showOnlyMine ? "У вас пока нет объявлений" : "Объявлений пока нет"}</h3></div>`; return; }
+  grid.innerHTML = list.map(l => {
+    const mine = l.seller === getMyName();
+    return `<div class="card"><div class="card-img">${catIcons[l.cat]||"📦"}</div><div class="card-body">
+      <div class="card-name">${escapeHtml(l.name)}</div>
+      <div class="card-weapon">${escapeHtml(l.weapon)} · ${catNames[l.cat]||"Прочее"}</div>
+      <div class="card-rarity rarity-${l.rarity}">${rarityNames[l.rarity]}</div>
+      <div class="card-price">${Number(l.price).toLocaleString("ru-RU")} ₽</div>
+      <div class="card-seller">Продавец: ${escapeHtml(l.seller)}</div>
+      ${mine ? `<button class="delete-btn" onclick="removeListing(${l.id})">Снять</button>` : `<button class="buy-btn" onclick="openPayModal(${l.id})">Купить</button>`}
+    </div></div>`;
+  }).join("");
+}
+
+function removeListing(id){ if(!confirm("Снять объявление?")) return; listings = listings.filter(l => l.id !== id); saveListings(); render(); }
+
+const payModal = document.getElementById("payModal"), payMethods = document.getElementById("payMethods");
+const payCardGroup = document.getElementById("payCardGroup"), payPhoneGroup = document.getElementById("payPhoneGroup"), payBankGroup = document.getElementById("payBankGroup");
+
+function openPayModal(id){
+  const item = listings.find(l => l.id === id); if(!item) return;
+  pendingPurchase = item;
+  document.getElementById("payItemInfo").innerHTML = `<b>${escapeHtml(item.name)}</b> — ${Number(item.price).toLocaleString("ru-RU")} ₽<br>Продавец: ${escapeHtml(item.seller)}`;
+  document.getElementById("payCard").value = ""; document.getElementById("payPhone").value = "";
+  payMethods.querySelectorAll(".pay-method").forEach(m => m.classList.remove("selected"));
+  payMethods.querySelector('[data-method="card"]').classList.add("selected");
+  payCardGroup.style.display = "block"; payPhoneGroup.style.display = "none"; payBankGroup.style.display = "none";
+  payModal.classList.add("open");
+}
+payMethods.querySelectorAll(".pay-method").forEach(m => m.addEventListener("click", () => {
+  payMethods.querySelectorAll(".pay-method").forEach(x => x.classList.remove("selected")); m.classList.add("selected");
+  const t = m.dataset.method;
+  payCardGroup.style.display = t === "card" ? "block" : "none";
+  payPhoneGroup.style.display = t === "sbp" ? "block" : "none";
+  payBankGroup.style.display = t === "bank" ? "block" : "none";
+}));
+document.getElementById("cancelPay").addEventListener("click", () => { payModal.classList.remove("open"); pendingPurchase = null; });
+payModal.addEventListener("click", e => { if(e.target === payModal){ payModal.classList.remove("open"); pendingPurchase = null; } });
+
+document.getElementById("confirmPay").addEventListener("click", () => {
+  if(!pendingPurchase) return;
+  const method = payMethods.querySelector(".pay-method.selected").dataset.method;
+  if(method === "card" && document.getElementById("payCard").value.replace(/\s/g,"").length < 12){ alert("Введите корректный номер карты."); return; }
+  if(method === "sbp" && document.getElementById("payPhone").value.trim().length < 10){ alert("Введите корректный телефон."); return; }
+  const item = pendingPurchase, price = Number(item.price);
+  if(item.seller === getMyName()) setBalance(getBalance() + price);
+  listings = listings.filter(l => l.id !== item.id); saveListings(); render();
+  payModal.classList.remove("open"); pendingPurchase = null;
+  alert(`Оплата прошла (демо).\nСкин: ${item.name}\nСумма: ${price.toLocaleString("ru-RU")} ₽`);
+});
+
+const sellModal = document.getElementById("sellModal");
+document.getElementById("sellBtn").addEventListener("click", () => {
+  sellModal.classList.add("open");
+  document.getElementById("skinName").value = ""; document.getElementById("skinWeapon").value = ""; document.getElementById("skinPrice").value = "";
+  document.getElementById("skinSeller").value = getMyName();
+  document.getElementById("sellerCard").value = localStorage.getItem("cs2money_my_card") || "";
+});
+document.getElementById("cancelSell").addEventListener("click", () => sellModal.classList.remove("open"));
+sellModal.addEventListener("click", e => { if(e.target === sellModal) sellModal.classList.remove("open"); });
+
+document.getElementById("confirmSell").addEventListener("click", () => {
+  const name = document.getElementById("skinName").value.trim(), weapon = document.getElementById("skinWeapon").value.trim();
+  const cat = document.getElementById("skinCat").value, rarity = document.getElementById("skinRarity").value;
+  const price = parseFloat(document.getElementById("skinPrice").value), seller = document.getElementById("skinSeller").value.trim();
+  const card = document.getElementById("sellerCard").value.replace(/\s/g,"");
+  if(!name || !weapon || !seller || !price || price <= 0){ alert("Заполните поля корректно."); return; }
+  if(card.length < 12){ alert("Укажите карту для выплат (минимум 12 цифр)."); return; }
+  localStorage.setItem("cs2money_my_name", seller);
+  localStorage.setItem("cs2money_my_card", document.getElementById("sellerCard").value);
+  listings.push({ id: Date.now() + Math.floor(Math.random()*1000), name, weapon, cat, rarity, price, seller, card });
+  saveListings(); sellModal.classList.remove("open"); render();
+});
+
+const topupModal = document.getElementById("topupModal"), bankGrid = document.getElementById("bankGrid");
+document.getElementById("topupBtn").addEventListener("click", () => {
+  document.getElementById("topupAmount").value = ""; document.getElementById("topupCard").value = "";
+  bankGrid.querySelectorAll(".bank-option").forEach(b => b.classList.remove("selected"));
+  bankGrid.querySelector('[data-bank="Сбербанк"]').classList.add("selected");
+  topupModal.classList.add("open");
+});
+document.getElementById("cancelTopup").addEventListener("click", () => topupModal.classList.remove("open"));
+topupModal.addEventListener("click", e => { if(e.target === topupModal) topupModal.classList.remove("open"); });
+bankGrid.querySelectorAll(".bank-option").forEach(b => b.addEventListener("click", () => {
+  bankGrid.querySelectorAll(".bank-option").forEach(x => x.classList.remove("selected")); b.classList.add("selected");
+}));
+document.querySelectorAll(".quick-amount").forEach(q => q.addEventListener("click", () => { document.getElementById("topupAmount").value = q.dataset.amount; }));
+
+document.getElementById("confirmTopup").addEventListener("click", () => {
+  const amount = parseFloat(document.getElementById("topupAmount").value), bank = bankGrid.querySelector(".bank-option.selected").dataset.bank;
+  const card = document.getElementById("topupCard").value.replace(/\s/g,"");
+  if(!amount || amount <= 0){ alert("Введите сумму больше 0."); return; }
+  if(card.length < 12){ alert("Введите корректный номер карты / счёта."); return; }
+  setBalance(getBalance() + amount); topupModal.classList.remove("open");
+  alert(`Баланс пополнен (демо) на ${amount.toLocaleString("ru-RU")} ₽ через ${bank}.`);
+});
+
+document.querySelectorAll(".filter-btn").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active");
+  currentFilter = btn.dataset.cat; render();
+}));
+document.getElementById("searchInput").addEventListener("input", e => { searchQuery = e.target.value.trim(); render(); });
+document.getElementById("myListingsBtn").addEventListener("click", () => {
+  showOnlyMine = !showOnlyMine; document.getElementById("myListingsBtn").textContent = showOnlyMine ? "Все объявления" : "Мои объявления"; render();
+});
+
+function formatCard(input){ input.addEventListener("input", () => { let v = input.value.replace(/\D/g,"").slice(0,16); input.value = v.replace(/(.{4})/g,"$1 ").trim(); }); }
+formatCard(document.getElementById("payCard")); formatCard(document.getElementById("sellerCard")); formatCard(document.getElementById("topupCard"));
+
+loadListings(); setBalance(getBalance());
+if(!listings.length){
+  listings = [
+    { id:1, name:"AK-47 | Redline", weapon:"AK-47", cat:"rifle", rarity:"classified", price:3200, seller:"DemoSeller", card:"0000000000000000" },
+    { id:2, name:"AWP | Dragon Lore", weapon:"AWP", cat:"rifle", rarity:"covert", price:95000, seller:"DemoSeller", card:"0000000000000000" },
+    { id:3, name:"Karambit | Doppler", weapon:"Karambit", cat:"knife", rarity:"gold", price:42000, seller:"DemoSeller", card:"0000000000000000" },
+    { id:4, name:"Агент | Sir Bloody Miami Darryl", weapon:"Агент", cat:"agent", rarity:"extra", price:2800, seller:"DemoSeller", card:"0000000000000000" },
+    { id:5, name:"Брелок | Diamond", weapon:"Брелок", cat:"charm", rarity:"extra", price:4500, seller:"DemoSeller", card:"0000000000000000" },
+    { id:6, name:"Ключ от кейса Gamma", weapon:"Ключ", cat:"key", rarity:"extra", price:350, seller:"DemoSeller", card:"0000000000000000" },
+    { id:7, name:"Кейс Revolution", weapon:"Кейс", cat:"case", rarity:"extra", price:120, seller:"DemoSeller", card:"0000000000000000" },
+    { id:8, name:"Наклейка | Titan (Holo) Katowice 2014", weapon:"Наклейка", cat:"sticker", rarity:"extra", price:150000, seller:"DemoSeller", card:"0000000000000000" },
+    { id:9, name:"Музыкальный набор | Выход (CS2)", weapon:"Музыка", cat:"music", rarity:"extra", price:900, seller:"DemoSeller", card:"0000000000000000" }
+  ];
+  saveListings();
+}
+render();
+</script>
+</body>
+</html>
